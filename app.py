@@ -8,7 +8,17 @@ from decorators import admin_required  # noqa: F401 – re-exported for blueprin
 
 def create_app():
     app = Flask(__name__)
-    CORS(app, supports_credentials=True, origins=["http://localhost:3000", "http://127.0.0.1:3000", "http://192.168.0.103:3000"])
+    CORS(
+        app,
+        supports_credentials=True,
+        origins=[
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "http://192.168.0.103:3000",
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+        ],
+    )
     app.config.from_object(Config)
 
     # Ensure upload directories exist
@@ -31,10 +41,12 @@ def create_app():
     from blueprints.auth import auth_bp
     from blueprints.user import user_bp
     from blueprints.admin import admin_bp
+    from blueprints.api import api_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(user_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(api_bp)
 
     # Create tables and seed admin on first run
     with app.app_context():

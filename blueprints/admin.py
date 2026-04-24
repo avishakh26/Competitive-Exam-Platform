@@ -2,6 +2,7 @@ import os
 from flask import (Blueprint, render_template, redirect, url_for,
                    request, flash, send_file, abort, current_app, session)
 from werkzeug.utils import secure_filename
+from sqlalchemy.exc import SQLAlchemyError
 from models import db, Problem, Submission, User
 from decorators import admin_required
 
@@ -94,12 +95,27 @@ def add_problem():
 @admin_required
 def delete_problem(pid):
     problem = Problem.query.get_or_404(pid)
-    # Remove the PDF file if it exists
-    if problem.pdf_path and os.path.exists(problem.pdf_path):
-        os.remove(problem.pdf_path)
-    db.session.delete(problem)
-    db.session.commit()
-    flash(f"Problem '{problem.title}' deleted.", "info")
+    problem_title = problem.title
+
+    try:
+        # Remove all related submission files before deleting rows.
+        related_submissions = Submission.query.filter_by(problem_id=problem.id).all()
+        for sub in related_submissions:
+            if sub.file_path and os.path.exists(sub.file_path):
+                os.remove(sub.file_path)
+            db.session.delete(sub)
+
+        # Remove the problem PDF file if it exists.
+        if problem.pdf_path and os.path.exists(problem.pdf_path):
+            os.remove(problem.pdf_path)
+
+        db.session.delete(problem)
+        db.session.commit()
+        flash(f"Problem '{problem_title}' deleted.", "info")
+    except (OSError, SQLAlchemyError) as exc:
+        db.session.rollback()
+        flash(f"Could not delete '{problem_title}': {exc}", "danger")
+
     return redirect(url_for("admin.manage_problems"))
 
 

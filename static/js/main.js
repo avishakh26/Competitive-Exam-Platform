@@ -1,103 +1,22 @@
 // DSA Competitive Arena — main.js
 
 // ============================================================
-//  Ghost Cursor
-// ============================================================
-(function () {
-    var dot = document.getElementById('cursor-dot');
-    var ring = document.getElementById('cursor-ring');
-    if (!dot || !ring) return;
-
-    // Current real mouse position
-    var mx = window.innerWidth / 2;
-    var my = window.innerHeight / 2;
-
-    // Lerp-smoothed ring position
-    var rx = mx;
-    var ry = my;
-
-    // Lerp speed (0 = no movement, 1 = instant snap)
-    var LERP = 0.12;
-
-    // Interactive selectors that trigger the hover state
-    var INTERACTIVE = 'a, button, input, label, select, textarea, ' +
-        '[role="button"], .nav-link, .btn, .problem-card, ' +
-        '.podium-card, .stat-card, .submission-card';
-
-    // ---- Mouse move ----
-    document.addEventListener('mousemove', function (e) {
-        mx = e.clientX;
-        my = e.clientY;
-    });
-
-    // ---- Click burst ----
-    document.addEventListener('mousedown', function (e) {
-        dot.classList.add('clicking');
-        ring.classList.add('clicking');
-
-        // Spawn ripple
-        var ripple = document.createElement('div');
-        ripple.className = 'cursor-ripple';
-        ripple.style.width = '36px';
-        ripple.style.height = '36px';
-        ripple.style.left = e.clientX + 'px';
-        ripple.style.top = e.clientY + 'px';
-        document.body.appendChild(ripple);
-        setTimeout(function () { ripple.remove(); }, 520);
-    });
-
-    document.addEventListener('mouseup', function () {
-        dot.classList.remove('clicking');
-        ring.classList.remove('clicking');
-    });
-
-    // ---- Hover expand ----
-    document.addEventListener('mouseover', function (e) {
-        if (e.target.closest(INTERACTIVE)) {
-            dot.classList.add('hovering');
-            ring.classList.add('hovering');
-        }
-    });
-
-    document.addEventListener('mouseout', function (e) {
-        if (e.target.closest(INTERACTIVE)) {
-            dot.classList.remove('hovering');
-            ring.classList.remove('hovering');
-        }
-    });
-
-    // ---- Hide when cursor leaves window ----
-    document.addEventListener('mouseleave', function () {
-        dot.style.opacity = '0';
-        ring.style.opacity = '0';
-    });
-    document.addEventListener('mouseenter', function () {
-        dot.style.opacity = '1';
-        ring.style.opacity = '1';
-    });
-
-    // ---- Animation loop ----
-    function tick() {
-        // Dot: snap directly to mouse
-        dot.style.left = mx + 'px';
-        dot.style.top = my + 'px';
-
-        // Ring: lerp toward mouse
-        rx += (mx - rx) * LERP;
-        ry += (my - ry) * LERP;
-        ring.style.left = rx + 'px';
-        ring.style.top = ry + 'px';
-
-        requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-})();
-
-
-// ============================================================
 //  Page Interactions
 // ============================================================
 document.addEventListener('DOMContentLoaded', function () {
+
+    // ========================
+    // Target Cursor
+    // ========================
+    if (typeof window.initTargetCursor === 'function') {
+        window.initTargetCursor({
+            targetSelector: 'a, button, input, label, select, textarea, [role="button"], .nav-link, .btn, .problem-card, .podium-card, .stat-card, .submission-card, .cursor-target',
+            spinDuration: 2,
+            hideDefaultCursor: true,
+            hoverDuration: 0.2,
+            parallaxOn: true
+        });
+    }
 
     // ========================
     // Auto-dismiss flash alerts after 5 seconds
