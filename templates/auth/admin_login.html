@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — DSA Arena{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="auth-card card border-0 shadow-lg p-4" style="border-top: 3px solid var(--bs-warning) !important;">
+            <div class="text-center mb-4">
+                <div class="auth-icon mb-3">🛡️</div>
+                <h1 class="h3 fw-bold text-warning">Admin Access</h1>
+                <p class="text-muted small">Restricted to administrators only</p>
+            </div>
+
+            <form method="post" novalidate>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="username">
+                        <i class="bi bi-person-fill me-1"></i>Admin Username
+                    </label>
+                    <input type="text" id="username" name="username" class="form-control form-control-lg"
+                        placeholder="admin" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold" for="password">
+                        <i class="bi bi-lock-fill me-1"></i>Password
+                    </label>
+                    <input type="password" id="password" name="password" class="form-control form-control-lg"
+                        placeholder="Admin password" required>
+                </div>
+
+                <button type="submit" class="btn btn-warning btn-lg w-100 fw-semibold text-dark" id="adminLoginBtn">
+                    <i class="bi bi-shield-lock me-2"></i>Access Dashboard
+                </button>
+            </form>
+
+            <hr class="my-4">
+            <p class="text-center mb-0">
+                <a href="{{ url_for('auth.login') }}" class="text-muted small">
+                    <i class="bi bi-arrow-left me-1"></i>Back to User Login
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
